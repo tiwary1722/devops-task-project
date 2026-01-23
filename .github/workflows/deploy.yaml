@@ -1,0 +1,62 @@
+name: "DevOps Task Deployment"
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # JOB 1: Docker Build and Push
+  build-and-push:
+    name: "Docker Build & Push"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./app
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/node-app:latest
+
+  # JOB 2: Terraform (Runs only after Build)
+  terraform:
+    name: "Terraform Action"
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      # NOTE: Ye step tabhi chalega agar aapne KUBE_CONFIG secret mein 
+      # apna cloud cluster ya tunneling ka config dala ho.
+      - name: Set up Kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+
+      - name: Terraform Init
+        run: cd terraform && terraform init
+
+      - name: Terraform Plan
+        run: cd terraform && terraform plan
+
+      - name: Terraform Apply
+        if: github.event_name == 'push'
+        run: cd terraform && terraform apply -auto-approve

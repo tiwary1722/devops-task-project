@@ -20,3 +20,15 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/.terraform.lock.hclterraform/.terraform/
+terraform/*.tfstate*
+terraform/.terraform.lock.hcl
+# Terraform ignore
+terraform/.terraform/
+terraform/*.tfstate*
+terraform/.terraform.lock.hcl
+
+# App ignore
+app/node_modules/
