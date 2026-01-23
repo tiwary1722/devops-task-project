@@ -57,6 +57,6 @@ jobs:
       - name: Terraform Plan
         run: cd terraform && terraform plan
 
-      - name: Terraform Apply
-        if: github.event_name == 'push'
-        run: cd terraform && terraform apply -auto-approve
+      #- name: Terraform Apply
+       # if: github.event_name == 'push'
+       # run: cd terraform && terraform apply -auto-approve
