@@ -18,4 +18,4 @@ This project automates the deployment of a scalable Node.js microservice on **Mi
 1. **Start Minikube:**
    ```bash
    minikube start --memory 8192 --cpus 4
-   minikube addons enable metrics-servers-task-project
+   minikube addons enable metrics-servers-task-projectsdevops
